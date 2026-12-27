@@ -6,8 +6,9 @@
 #include <vector>
 #include <array>
 #include <filesystem>
+#include <memory>
 #include <string_view>
-#include "sfizz.hpp"
+#include "sfizz.h"
 
 namespace fs = std::filesystem;
 
@@ -19,7 +20,7 @@ public:
     void callback(float* output, int frameCount);
     void loadString(std::string_view sfz);
 
-    void setSampleRate(unsigned sampleRate) { synth_.setSampleRate(static_cast<float>(sampleRate)); }
+    void setSampleRate(unsigned sampleRate) { sfizz_set_sample_rate(synth_.get(), static_cast<float>(sampleRate)); }
     void sampleOn() { playSample_.clear(); };
     void sampleOff() { playSampleOff_.clear(); };
     void waveOn() { playWave_.clear(); };
@@ -34,7 +35,12 @@ public:
     fs::path getRootDirectory() const { return sfzPath_.parent_path(); }
 
 private:
-    sfz::Sfizz synth_;
+    struct SynthDeleter
+    {
+        void operator()(sfizz_synth_t* synth) const { sfizz_free(synth); }
+    };
+
+    std::unique_ptr<sfizz_synth_t, SynthDeleter> synth_ { sfizz_create_synth() };
     std::array<std::vector<float>, 2> buffers_;
     int blockSize_;
     int waveNote_ { 36 };

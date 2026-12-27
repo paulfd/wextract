@@ -21,7 +21,6 @@
 #include "imgui_impl_glfw.h"
 #include "imfilebrowser.h"
 #include "imgui_impl_opengl3.h"
-#include "sfizz.hpp"
 #include "synth.h"
 #include "helpers.h"
 #include "threadpool.h"
